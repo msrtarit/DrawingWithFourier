@@ -67,6 +67,18 @@
       <input type="range" id="speed" min="-2" max="3" step="0.5" value="0">
     </section>
 
+    <section aria-labelledby="background-title">
+      <h2 id="background-title">Background</h2>
+      <div class="backgrounds">
+        <button type="button" class="swatch" data-colour="#064a38" aria-label="Green"></button>
+        <button type="button" class="swatch" data-colour="#101312" aria-label="Black"></button>
+        <button type="button" class="swatch" data-colour="#123a6b" aria-label="Blue"></button>
+        <button type="button" class="swatch" data-colour="#7d1526" aria-label="Red"></button>
+        <button type="button" class="swatch" data-colour="#ffffff" aria-label="White"></button>
+        <label class="custom" id="custom">Custom<input type="color" id="background" aria-label="Custom background colour"></label>
+      </div>
+    </section>
+
     <section class="toggles">
       <label><input type="checkbox" id="show-circles" checked> Show circles</label>
       <label><input type="checkbox" id="show-original"> Show original outline</label>
@@ -87,6 +99,7 @@
   <script src="fourier.js"></script>
   <script src="path.js"></script>
   <script src="trace.js"></script>
+  <script src="colour.js"></script>
   <script src="app.js"></script>
 </body>
 

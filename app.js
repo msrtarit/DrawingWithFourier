@@ -11,12 +11,6 @@
   const stage = $('stage');
   const canvas = $('canvas');
   const ctx = canvas.getContext('2d');
-  const styles = getComputedStyle(document.documentElement);
-  const colour = name => styles.getPropertyValue(name).trim();
-  const INK = colour('--ink');
-  const SOFT = colour('--soft');
-  const RED = colour('--red');
-  const FIELD = colour('--field');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let shape = null;     // { name, loop: {x, y, ink}, series, box }
@@ -28,6 +22,7 @@
   let sketch = null;    // points of the stroke being drawn, or null
   let frame = 0;
   let latestUpload = 0;
+  let palette = paletteFor('#064a38');
 
   // ── Shapes ──────────────────────────────────────────────────────────────
 
@@ -182,6 +177,40 @@
     redraw();
   }
 
+  // Colours the stage, and saved SVG and PNG files, but not the panel.
+  function setBackground(field) {
+    palette = paletteFor(field);
+    for (const [name, value] of [['field', field], ['ink', palette.ink], ['soft', palette.soft], ['red', palette.arm]]) {
+      stage.style.setProperty(`--${name}`, value);
+    }
+    let preset = false;
+    for (const swatch of document.querySelectorAll('.swatch')) {
+      const chosen = swatch.dataset.colour === field;
+      swatch.setAttribute('aria-pressed', chosen);
+      preset ||= chosen;
+    }
+    $('background').value = field;
+    $('custom').classList.toggle('chosen', !preset);
+    $('custom').style.background = preset ? '' : field;
+    $('custom').style.color = preset ? '' : palette.ink;
+    redraw();
+  }
+
+  // Browsers can block storage; the colour then just isn't remembered.
+  function chooseBackground(field) {
+    setBackground(field);
+    try { localStorage.setItem('background', field); } catch {}
+  }
+
+  function savedBackground() {
+    try {
+      const field = localStorage.getItem('background');
+      return /^#[0-9a-f]{6}$/.test(field) ? field : null;
+    } catch {
+      return null;
+    }
+  }
+
   function say(text) {
     $('message').textContent = text;
   }
@@ -200,6 +229,11 @@
 
   $('circles').addEventListener('input', e => setCount(toCount(e.target.valueAsNumber)));
   $('speed').addEventListener('input', setSpeed);
+  for (const swatch of document.querySelectorAll('.swatch')) {
+    swatch.style.background = swatch.dataset.colour;
+    swatch.addEventListener('click', () => chooseBackground(swatch.dataset.colour));
+  }
+  $('background').addEventListener('input', e => chooseBackground(e.target.value));
   for (const id of ['show-circles', 'show-original', 'follow']) $(id).addEventListener('change', redraw);
   $('play').addEventListener('click', togglePlay);
   $('time').addEventListener('input', e => {
@@ -296,7 +330,7 @@
   function drawSketch() {
     ctx.beginPath();
     for (const { x, y } of sketch) ctx.lineTo(x, y);
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = palette.ink;
     ctx.lineWidth = 3;
     ctx.stroke();
   }
@@ -316,7 +350,7 @@
     if ($('show-original').checked) {
       ctx.beginPath();
       tracePath(ctx, loop, loop.ink, SAMPLES, sx, sy);
-      ctx.strokeStyle = SOFT;
+      ctx.strokeStyle = palette.soft;
       ctx.globalAlpha = 0.45;
       ctx.lineWidth = 1;
       ctx.stroke();
@@ -330,7 +364,7 @@
       ctx.moveTo(sx(curve.x[whole]), sy(curve.y[whole]));
       ctx.lineTo(sx(pen.x), sy(pen.y));
     }
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = palette.ink;
     ctx.lineWidth = 2.25;
     ctx.stroke();
 
@@ -345,7 +379,7 @@
       ctx.moveTo(x + radius, y);
       ctx.arc(x, y, radius, 0, 2 * Math.PI);
     }
-    ctx.strokeStyle = SOFT;
+    ctx.strokeStyle = palette.soft;
     ctx.globalAlpha = 0.4;
     ctx.lineWidth = 1;
     ctx.stroke();
@@ -353,13 +387,13 @@
 
     ctx.beginPath();
     for (const { x, y } of joints) ctx.lineTo(sx(x), sy(y));
-    ctx.strokeStyle = RED;
+    ctx.strokeStyle = palette.arm;
     ctx.lineWidth = 1.75;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(sx(pen.x), sy(pen.y), 5, 0, 2 * Math.PI);
-    ctx.fillStyle = RED;
+    ctx.fillStyle = palette.arm;
     ctx.fill();
   }
 
@@ -378,7 +412,7 @@
       const rank = toCount(i / bars);
       const level = 1 - (top - Math.log(circles[rank - 1].radius)) / range;
       const tall = Math.max(1.5, level * height);
-      context.fillStyle = INK;
+      context.fillStyle = getComputedStyle($('spectrum')).color;
       context.globalAlpha = rank <= count ? 1 : 0.28;
       context.fillRect(inset + (i / bars) * (width - 2 * inset) - 1, height - tall, 2, tall);
     }
@@ -417,8 +451,8 @@
     };
     tracePath(pen, curve, shape.loop.ink, SAMPLES, sx, sy);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
-  <rect width="100%" height="100%" fill="${FIELD}"/>
-  <path d="${commands.join('')}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="100%" height="100%" fill="${palette.field}"/>
+  <path d="${commands.join('')}" fill="none" stroke="${palette.ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 `;
     save(new Blob([svg], { type: 'image/svg+xml' }), 'svg');
@@ -431,11 +465,11 @@
     sheet.height = height * 2;
     const context = sheet.getContext('2d');
     context.scale(2, 2);
-    context.fillStyle = FIELD;
+    context.fillStyle = palette.field;
     context.fillRect(0, 0, width, height);
     context.beginPath();
     tracePath(context, curve, shape.loop.ink, SAMPLES, sx, sy);
-    context.strokeStyle = INK;
+    context.strokeStyle = palette.ink;
     context.lineWidth = 3;
     context.lineJoin = context.lineCap = 'round';
     context.stroke();
@@ -458,6 +492,7 @@
   $('circles').value = toSlider(count);
   setSpeed();
   useMap();
+  setBackground(savedBackground() ?? palette.field);
   new ResizeObserver(() => {
     drawSpectrum();
     redraw();

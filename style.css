@@ -37,6 +37,7 @@ body {
   position: relative;
   min-height: 0;
   background: var(--field);
+  color: var(--ink);
   overflow: hidden;
 }
 
@@ -80,12 +81,14 @@ body {
   min-width: 124px;
   background: var(--red-deep);
   border-color: var(--red-deep);
+  color: #f4f6ea;
 }
 
 .redraw {
   flex: none;
   padding-inline: 16px;
   background: var(--field);
+  border-color: var(--soft);
 }
 
 /* Panel */
@@ -189,10 +192,51 @@ button:hover {
   border-color: var(--soft);
 }
 
-button[aria-pressed='true'] {
+button[aria-pressed='true']:not(.swatch) {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--panel);
+}
+
+.backgrounds {
+  display: grid;
+  grid-template-columns: repeat(5, 32px) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.swatch,
+.custom {
+  border: 1px solid var(--soft);
+  border-radius: 6px;
+}
+
+.custom {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* The real colour input covers its label, so the picker opens from there. */
+.custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch[aria-pressed='true'],
+.custom.chosen {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink);
+}
+
+.custom:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
 }
 
 :focus-visible {

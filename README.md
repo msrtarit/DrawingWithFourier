@@ -14,6 +14,7 @@ It starts with the map of Bangladesh. You can also sketch a shape by hand, or gi
 - **Draw** your own shape in one stroke with a mouse, pen or finger. **Redraw** clears it so you can try again.
 - **Use an image**: choose, drop or paste one. Dark-on-light, light-on-dark and transparent images all work, including shapes with holes or several parts. Clear silhouettes give the best results.
 - **Play, pause and scrub** through the drawing, change its speed, or zoom in on the pen. Space plays and pauses.
+- **Pick a background colour**, ready-made or your own. Line colours adapt to stay readable, saved SVG and PNG files use it too, and it is remembered for your next visit.
 - **Save** the result as SVG, PNG or JSON. SVG and PNG hold the curve as drawn by the chosen number of circles. JSON holds those circles and the original path.
 
 ## How it works
@@ -46,8 +47,9 @@ node --test
 | `fourier.js` | The Fourier transform and the arm of circles |
 | `path.js` | Joins strokes and spaces points evenly |
 | `trace.js` | Finds outlines in images |
+| `colour.js` | Picks readable line colours for a background |
 | `bd.js` | Map coordinates, generated with Inkscape |
-| `test/` | Tests for the three logic files |
+| `test/` | Tests for the four logic files |
 
 Pushing to `main` runs the tests, then deploys to GitHub Pages.
 
