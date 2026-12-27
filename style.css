@@ -82,6 +82,12 @@ body {
   border-color: var(--red-deep);
 }
 
+.redraw {
+  flex: none;
+  padding-inline: 16px;
+  background: var(--field);
+}
+
 /* Panel */
 .panel {
   display: flex;

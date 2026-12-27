@@ -47,6 +47,7 @@
     for (const [id, value] of [['use-map', 'bangladesh'], ['use-pen', 'sketch'], ['use-image', 'image']]) {
       $(id).setAttribute('aria-pressed', value === name);
     }
+    $('redraw').hidden = name !== 'sketch';
   }
 
   // bd.js is one flat list: the mainland, then the islands. The mainland has a few
@@ -190,6 +191,7 @@
     if (sketch) endSketch(), say('');
     else startSketch();
   });
+  $('redraw').addEventListener('click', startSketch);
   $('use-image').addEventListener('click', () => $('file').click());
   $('file').addEventListener('change', e => {
     useImage(e.target.files[0]);
@@ -286,7 +288,7 @@
 
     $('time').value = time;
     $('time').setAttribute('aria-valuetext', `${Math.round(time * 100)}% drawn`);
-    $('play').textContent = playing ? 'Pause' : time >= 1 ? 'Draw again' : 'Play';
+    $('play').textContent = playing ? 'Pause' : time >= 1 ? 'Replay' : 'Play';
     if (playing || zoom !== target) redraw();
     else before = Infinity; // the next frame starts a fresh clock
   }

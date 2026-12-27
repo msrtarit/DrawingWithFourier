@@ -11,7 +11,7 @@ It starts with the map of Bangladesh. You can also sketch a shape by hand, or gi
 ## What you can do
 
 - **Change the number of circles** (1 to 1,000) and watch the shape sharpen or melt as you drag. The bars above the slider show the size of each circle.
-- **Draw** your own shape in one stroke with a mouse, pen or finger.
+- **Draw** your own shape in one stroke with a mouse, pen or finger. **Redraw** clears it so you can try again.
 - **Use an image**: choose, drop or paste one. Dark-on-light, light-on-dark and transparent images all work, including shapes with holes or several parts. Clear silhouettes give the best results.
 - **Play, pause and scrub** through the drawing, change its speed, or zoom in on the pen. Space plays and pauses.
 - **Save** the result as SVG, PNG or JSON. SVG and PNG hold the curve as drawn by the chosen number of circles. JSON holds those circles and the original path.
