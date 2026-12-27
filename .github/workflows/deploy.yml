@@ -24,6 +24,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Test
+        run: node --test
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:

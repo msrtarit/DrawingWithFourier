@@ -2,120 +2,91 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Fourier Artisan — Draw with Epicycles</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fourier Artisan: draw anything with circles</title>
   <meta name="description"
-    content="Deconstruct any shape into mesmerizing Fourier epicycles. Upload a silhouette or explore the default Bangladesh map drawn with spinning circles." />
-  <meta property="og:title" content="Fourier Artisan" />
-  <meta property="og:description" content="Draw any shape with Fourier Transform epicycles." />
-  <meta property="og:type" content="website" />
+    content="Watch a chain of spinning circles draw the map of Bangladesh, a shape you sketch, or the outline of any image, using the Fourier transform.">
+  <meta name="theme-color" content="#043528">
+  <meta property="og:title" content="Fourier Artisan">
+  <meta property="og:description" content="Draw any shape with a chain of spinning circles.">
+  <meta property="og:type" content="website">
   <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌀</text></svg>" />
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23064a38'/><circle cx='14' cy='17' r='9' fill='%23ff5560'/><circle cx='21' cy='11' r='4' fill='%23f4f6ea'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..700&display=swap">
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
 </head>
 
 <body>
-  <!-- Loading Overlay -->
-  <div id="loading-overlay" class="hidden">
-    <div class="loader-ring"></div>
-    <p class="loader-text">Processing outline...</p>
-  </div>
+  <main class="stage" id="stage">
+    <canvas id="canvas" role="img" aria-label="A chain of spinning circles drawing a shape"></canvas>
+    <p class="message" id="message" role="status"></p>
 
-  <!-- Landing Page Layer -->
-  <div id="landing-page">
-    <div class="particles" id="particles"></div>
-    <div class="hero-card">
-      <div class="logo-icon">
-        <div class="logo-orbit"></div>
-        <div class="logo-inner"></div>
-      </div>
-      <h1 class="hero-title">Fourier Artisan</h1>
-      <p class="hero-tagline">Deconstruct form into celestial motion.</p>
-
-      <div class="hero-buttons">
-        <button id="start-default" class="primary">
-          <span class="btn-icon">🗺️</span> Start with Bangladesh Map
-        </button>
-        <button id="upload-trigger" class="secondary-btn">
-          <span class="btn-icon">📤</span> Upload Custom Silhouette
-        </button>
-        <input type="file" id="image-input" accept="image/*" class="hidden">
-      </div>
-
-      <p class="hero-footer">Built with p5.js & Discrete Fourier Transform</p>
+    <div class="transport" id="transport">
+      <button type="button" id="play" class="play">Pause</button>
+      <input type="range" id="time" min="0" max="1" step="0.0005" value="0" aria-label="Position in the drawing">
     </div>
-  </div>
+  </main>
 
-  <!-- App Layer -->
-  <div id="app-container">
-    <div class="aspect-ratio-wrapper">
-      <div id="canvas-container"></div>
+  <aside class="panel">
+    <header>
+      <h1>Fourier Artisan</h1>
+      <p>Any outline is a sum of spinning circles. Add circles and the shape sharpens.</p>
+    </header>
 
-      <!-- Preview Panel: Before Animation Starts -->
-      <div id="preview-panel" class="side-panel glass-panel">
-        <div class="panel-header">
-          <div class="panel-dot active"></div>
-          <h2>Trace Ready</h2>
-        </div>
-        <p class="panel-desc">Coordinate path successfully extracted.</p>
-
-        <div class="stat-row">
-          <span class="stat-label">Points</span>
-          <span class="stat-value" id="point-count">0</span>
-        </div>
-
-        <div class="input-group">
-          <label>Export Options</label>
-          <div class="secondary-buttons">
-            <button id="export-svg-btn" class="export-btn">
-              <span class="btn-icon">🖼️</span> SVG
-            </button>
-            <button id="export-json-btn" class="export-btn">
-              <span class="btn-icon">📄</span> JSON
-            </button>
-          </div>
-        </div>
-
-        <button id="start-drawing-btn" class="primary full-width">▶ Start Drawing</button>
+    <section aria-labelledby="shape-title">
+      <h2 id="shape-title">Shape</h2>
+      <div class="choices">
+        <button type="button" id="use-map" aria-pressed="true">Bangladesh</button>
+        <button type="button" id="use-pen" aria-pressed="false">Draw</button>
+        <button type="button" id="use-image" aria-pressed="false">Image</button>
       </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <p class="hint">You can also drop or paste an image. Clear silhouettes work best.</p>
+    </section>
 
-      <!-- Controls Panel: During Animation -->
-      <div id="controls-panel" class="side-panel glass-panel hidden">
-        <div class="panel-header">
-          <div class="panel-dot drawing"></div>
-          <h3 id="panel-title">Drawing...</h3>
-        </div>
-
-        <div class="input-group">
-          <label for="precision-slider">Complexity Circles: <span id="precision-val">500</span></label>
-          <input type="range" id="precision-slider" min="10" max="1000" value="500" step="10">
-        </div>
-
-        <div class="input-group">
-          <label for="speed-slider">Speed: <span id="speed-val">1×</span></label>
-          <input type="range" id="speed-slider" min="1" max="10" value="1" step="1">
-        </div>
-
-        <div class="progress-container">
-          <div class="progress-bar" id="progress-bar"></div>
-        </div>
-
-        <div class="status-box">
-          <div id="status-display">Drawing Path...</div>
-        </div>
-
-        <button id="back-to-landing-btn" class="full-width back-btn">← Back to Start</button>
+    <section>
+      <div class="row">
+        <label for="circles">Circles</label>
+        <output id="circles-value" for="circles"></output>
       </div>
-    </div>
-  </div>
+      <canvas id="spectrum" class="spectrum" aria-hidden="true"></canvas>
+      <input type="range" id="circles" min="0" max="1" step="0.001">
+      <p class="hint" id="gap"></p>
+    </section>
 
-  <!-- Scripts -->
+    <section>
+      <div class="row">
+        <label for="speed">Speed</label>
+        <output id="speed-value" for="speed"></output>
+      </div>
+      <input type="range" id="speed" min="-2" max="3" step="0.5" value="0">
+    </section>
+
+    <section class="toggles">
+      <label><input type="checkbox" id="show-circles" checked> Show circles</label>
+      <label><input type="checkbox" id="show-original"> Show original outline</label>
+      <label><input type="checkbox" id="follow"> Zoom in on the pen</label>
+    </section>
+
+    <section aria-labelledby="save-title">
+      <h2 id="save-title">Save the drawing</h2>
+      <div class="choices">
+        <button type="button" id="save-svg">SVG</button>
+        <button type="button" id="save-png">PNG</button>
+        <button type="button" id="save-json">JSON</button>
+      </div>
+    </section>
+  </aside>
+
   <script src="bd.js"></script>
   <script src="fourier.js"></script>
-  <script src="sketch.js"></script>
+  <script src="path.js"></script>
+  <script src="trace.js"></script>
+  <script src="app.js"></script>
 </body>
 
 </html>

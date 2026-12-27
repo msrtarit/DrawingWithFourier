@@ -1,69 +1,60 @@
-# 🌀 Fourier Artisan
+# Fourier Artisan
 
-**Deconstruct any shape into mesmerizing Fourier epicycles.**
+Draw any shape with a chain of spinning circles.
 
-Upload a silhouette or explore the default Bangladesh map — watch spinning circles decompose form into celestial motion using the Discrete Fourier Transform.
+**[Open the live demo](https://msrtarit.github.io/DrawingWithFourier)**
 
-> Originally forked from [CodingTrain/Fourier Transform Drawing](https://github.com/CodingTrain/website/tree/main/CodingChallenges/CC_130_Fourier_Transform_1/P5), with a modernized design and enhanced features.
+![The map of Bangladesh being drawn by 251 circles](docs/screenshot.jpg)
 
-## ✨ Features
+It starts with the map of Bangladesh. You can also sketch a shape by hand, or give it an image and it will find the outline.
 
-- 🗺️ **Pre-loaded Bangladesh map** coordinates (generated via Inkscape)
-- 📤 **Upload any silhouette** — dark-on-light images work best
-- 🎛️ **Adjustable complexity** — control the number of epicycles (10–1000)
-- ⚡ **Speed control** — 1× to 10× drawing speed
-- 📊 **Progress bar** — see how far along the drawing is
-- 📦 **Export** the traced path as SVG or JSON
-- 🎨 **Modern glassmorphism UI** with smooth animations
+## What you can do
 
-## 🚀 Live Demo
+- **Change the number of circles** (1 to 1,000) and watch the shape sharpen or melt as you drag. The bars above the slider show the size of each circle.
+- **Draw** your own shape in one stroke with a mouse, pen or finger.
+- **Use an image**: choose, drop or paste one. Dark-on-light, light-on-dark and transparent images all work, including shapes with holes or several parts. Clear silhouettes give the best results.
+- **Play, pause and scrub** through the drawing, change its speed, or zoom in on the pen. Space plays and pauses.
+- **Save** the result as SVG, PNG or JSON. SVG and PNG hold the curve as drawn by the chosen number of circles. JSON holds those circles and the original path.
 
-👉 [**msrtarit.github.io/DrawingWithFourier**](https://msrtarit.github.io/DrawingWithFourier)
+## How it works
 
-## 📸 Screenshots
+1. The shape becomes a list of 4,096 evenly spaced points. Where it has several parts, the pen lifts to travel between them.
+2. Each point (x, y) is read as one complex number, x + iy.
+3. A fast Fourier transform splits that list into circles, each with its own size, speed and starting angle.
+4. Placed end to end, largest first, the circles form an arm whose tip traces the shape. Using only the largest few gives a rougher version of it.
 
-![Landing Page](https://user-images.githubusercontent.com/37762274/116816820-592c2f00-ab85-11eb-8adc-f0462824a9dd.png)
+## Run it locally
 
-## 🛠️ Tech Stack
-
-- **p5.js** — Canvas drawing and animation
-- **Vanilla JS** — No frameworks, pure browser APIs
-- **CSS3** — Glassmorphism, custom properties, responsive design
-- **DFT** — Discrete Fourier Transform for signal decomposition
-
-## 📂 Project Structure
-
-```
-DrawingWithFourier/
-├── index.html      # Main HTML with semantic structure
-├── style.css       # Modern design system with CSS variables
-├── sketch.js       # p5.js sketch, state management, UI logic
-├── fourier.js      # Discrete Fourier Transform implementation
-├── bd.js           # Bangladesh map coordinate data
-└── README.md
-```
-
-## 🧮 How It Works
-
-1. **Path coordinates** are extracted from an image outline or loaded from `bd.js`
-2. The **X and Y components** are separated and transformed using DFT
-3. Each frequency component becomes an **epicycle** (spinning circle)
-4. The epicycles are sorted by amplitude and drawn in real-time
-5. The tip of the last circle traces the original shape!
-
-## 🏗️ Development
+There is nothing to install or build. Open `index.html` in a browser, or serve the folder:
 
 ```bash
-# Serve locally (any static server works)
 python -m http.server 8000
-# Open http://localhost:8000
 ```
 
-## 📜 License
+Run the tests with Node.js 22 or later:
 
-MIT — Feel free to use, modify, and share.
+```bash
+node --test
+```
 
-## 🙏 Credits
+## Files
 
-- [Daniel Shiffman / CodingTrain](https://thecodingtrain.com/) — Original Fourier Transform coding challenge
-- [Inkscape](https://inkscape.org/) — Used for generating SVG path coordinates
+| File | Contents |
+| --- | --- |
+| `index.html`, `style.css` | The page and its look |
+| `app.js` | Controls, animation and saving |
+| `fourier.js` | The Fourier transform and the arm of circles |
+| `path.js` | Joins strokes and spaces points evenly |
+| `trace.js` | Finds outlines in images |
+| `bd.js` | Map coordinates, generated with Inkscape |
+| `test/` | Tests for the three logic files |
+
+Pushing to `main` runs the tests, then deploys to GitHub Pages.
+
+## Credits
+
+Based on [Coding Challenge 130](https://github.com/CodingTrain/website/tree/main/CodingChallenges/CC_130_Fourier_Transform_1/P5) by Daniel Shiffman of [The Coding Train](https://thecodingtrain.com/).
+
+## License
+
+MIT. Feel free to use, modify and share.
